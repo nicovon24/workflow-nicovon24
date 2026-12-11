@@ -16,6 +16,8 @@ Build `workflow-nicovon24` as a fresh project. Reuse only useful contracts or ut
 | Pull request | After successful verification, create a GitHub PR ready for review automatically. |
 | Merge | Only a human reviewer merges the PR. |
 | Jira feedback | Update ticket status and post the PR link and verification summary. |
+| Verify gate | Run relevant tests and repository checks, then review the diff against ticket acceptance before opening the PR. |
+| Slack | Send one notification when the PR is ready; report failures separately. |
 | Agent runtime | Orca/Codex handles agent execution and configuration. |
 | Prior project | Keep `harness-nicovon24` as a reference; archive it after this project is functional and important references are recorded. |
 
@@ -26,8 +28,7 @@ A fictional IoT operator needs a list of devices with active alarms. The ticket 
 ## Questions still open
 
 - Which Jira project and Slack channel will be used for the integration pilot?
-- Which status transitions and Slack notifications are required, and how are failed or repeated sends handled?
-- What evidence is required before verify can mark a run ready to open a PR?
+- Which Jira status transitions are required, and how are failed or repeated sends handled?
 - What exact action counts as design approval, and where is that decision recorded?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?
 
