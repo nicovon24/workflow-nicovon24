@@ -1,0 +1,8 @@
+# Project instructions
+
+- Read `README.md`, `docs/discovery.md`, and the active OpenSpec change before implementing a feature.
+- Orca/Codex owns agent execution and model configuration. This repository defines the workflow and its observable contracts.
+- Keep the fictional IoT demo free of private company code, customer data, prompts, and credentials.
+- Record actual commands, results, external messages, and links. An agent's statement is not evidence that a check or integration ran.
+- Apply is gated by explicit human approval of the design. A generated pull request is reviewed and merged by a human.
+- Do not publish product claims for Jira, Slack, or GitHub integrations until they are verified against the real services.
