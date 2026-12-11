@@ -11,13 +11,20 @@ Build `workflow-nicovon24` as a fresh project. Reuse only useful contracts or ut
 | Topic | Decision |
 | --- | --- |
 | Start | A person selects a Jira ticket and launches the run from Orca/Codex. |
+| Framing gate | If the ticket does not define the expected result clearly, stop before design and ask for the ticket to be completed. |
 | Design gate | Apply waits for explicit human review and approval of the design. |
+| Approval signal | An authorized person posts a Jira comment approving a specific design revision; the workflow then changes the ticket status. |
+| Approver | Only Nicolás's Jira account may approve the design in v1. |
+| Design revision | Store the design on a branch in the fictional IoT repository; the Jira approval comment links to its exact commit. |
 | Pilot | Use a fictional IoT repository created for the demo. |
 | Pull request | After successful verification, create a GitHub PR ready for review automatically. |
 | Merge | Only a human reviewer merges the PR. |
 | Jira feedback | Update ticket status and post the PR link and verification summary. |
 | Verify gate | Run relevant tests and repository checks, then review the diff against ticket acceptance before opening the PR. |
+| Pre PR reviewer | A separate agent reviews the diff against the ticket. Findings must be backed by verifiable evidence. |
+| Fix cycle | Allow at most two automatic fix and reverify rounds for pre PR findings; then request human intervention. |
 | Slack | Send one notification when the PR is ready; report failures separately. |
+| Partial integration failure | If the PR exists but Jira or Slack fails, keep the PR and retry only the failed action without creating a duplicate. |
 | Agent runtime | Orca/Codex handles agent execution and configuration. |
 | Prior project | Keep `harness-nicovon24` as a reference; archive it after this project is functional and important references are recorded. |
 
@@ -28,9 +35,10 @@ A fictional IoT operator needs a list of devices with active alarms. The ticket 
 ## Questions still open
 
 - Which Jira project and Slack channel will be used for the integration pilot?
+- Which exact ticket fields are mandatory at the framing gate?
 - Which Jira status transitions are required, and how are failed or repeated sends handled?
-- What exact action counts as design approval, and where is that decision recorded?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?
+- Which reviewer findings block PR creation?
 
 ## Documentation path
 
