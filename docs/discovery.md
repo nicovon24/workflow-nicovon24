@@ -1,6 +1,6 @@
 # Engineering OS discovery
 
-Status: interview in progress. These are product decisions, not implemented capabilities.
+Status: product decisions recorded. The first local ticket-to-design slice is implemented; Jira, Slack, approval, apply, verify, and PR integration remain unimplemented.
 
 ## Objective
 
@@ -42,4 +42,4 @@ A fictional IoT operator needs a list of devices with active alarms. The ticket 
 
 ## Documentation path
 
-Close the interview, then create an OpenSpec change for the first vertical slice. Keep requirements, design, and tasks there. Update this document only for durable product decisions and evidence of the discovery process.
+The first slice is tracked in [`jira-ticket-to-design`](../openspec/changes/jira-ticket-to-design/). Keep requirements, design, and tasks there. This document records durable product decisions and the discovery process.

@@ -6,3 +6,4 @@
 - Record actual commands, results, external messages, and links. An agent's statement is not evidence that a check or integration ran.
 - Apply is gated by explicit human approval of the design. A generated pull request is reviewed and merged by a human.
 - Do not publish product claims for Jira, Slack, or GitHub integrations until they are verified against the real services.
+- Run `python -m unittest discover -s tests -v` and `openspec validate <active-change> --strict` for ticket-design changes; review the generated draft and diff before reporting completion.

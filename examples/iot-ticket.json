@@ -1,0 +1,14 @@
+{
+  "key": "IOT-101",
+  "url": "https://jira.example.test/browse/IOT-101",
+  "summary": "Show devices with active alarms",
+  "outcome": "An operator can see which devices currently need attention and can tell when an alarm has resolved.",
+  "acceptance_criteria": [
+    "The list shows each device with an active alarm and its device name, alarm type, severity, and start time.",
+    "When an alarm resolves, its device no longer appears in the active-alarm list unless another active alarm remains."
+  ],
+  "constraints": [
+    "Use synthetic telemetry and alarm data only.",
+    "Do not expose customer identifiers."
+  ]
+}
