@@ -30,14 +30,13 @@ Build `workflow-nicovon24` as a fresh project. Reuse only useful contracts or ut
 
 ## Proposed first scenario
 
-A fictional IoT operator needs a list of devices with active alarms. The ticket describes the visible fields and what happens when an alarm resolves. The demo uses synthetic data and a repository made for this scenario. The exact acceptance criteria remain to be agreed.
+A fictional IoT operator needs a list of devices with active alarms. The ticket describes the visible fields and what happens when an alarm resolves. The demo uses synthetic data and a repository made for this scenario. The two acceptance criteria are recorded in the pilot Jira ticket.
 
-The user selected Jira Cloud site `nicovon24.atlassian.net` and pilot key `IOT-101`. The ticket contents and approving account ID have not been verified through an authenticated Jira request. A refined design revision is committed in the [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo/tree/design/IOT-101).
+The Jira Cloud site is `nicovon24.atlassian.net`. The NicoTest project has key `KAN`, and the pilot ticket is [KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Its outcome and acceptance criteria, and the approving user's account ID, were verified through authenticated Jira requests. A design revision is committed in the [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo/tree/design/KAN-1) and linked from a Jira comment. No approval comment has been posted yet.
 
 ## Questions still open
 
 - Which Slack channel will be used for the integration pilot?
-- Does the live IOT-101 ticket match the synthetic acceptance criteria, and which Jira account ID belongs to Nicolás?
 - Which Jira status transitions are required, and how are failed or repeated sends handled?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?
 - Which reviewer findings block PR creation?
