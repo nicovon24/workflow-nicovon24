@@ -4,7 +4,7 @@ Engineering OS: a workflow that takes an authorized Jira ticket through design, 
 
 ## Status
 
-The ticket framing gate and design drafting command are implemented. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication, ticket reading, and comment reading were exercised against that ticket; its design link is posted there, and the approval gate currently denies because no approval comment exists. Apply, Jira status transitions, Slack, and GitHub PR automation are still pending. See [discovery notes](docs/discovery.md) and the [approval gate OpenSpec change](openspec/changes/jira-design-approval-gate/).
+The ticket framing gate and design drafting command are implemented. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Automatic apply orchestration, Jira status updates, Slack delivery, and GitHub PR creation are still pending as workflow features; the pilot performed those steps directly. See [discovery notes](docs/discovery.md) and the [approval gate OpenSpec change](openspec/changes/jira-design-approval-gate/).
 
 ## Run the first slice
 

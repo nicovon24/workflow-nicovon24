@@ -1,6 +1,6 @@
 # Engineering OS discovery
 
-Status: product decisions recorded. The IoT demo repository and read-only Jira approval gate are implemented locally. Live Jira approval, status transitions, Slack, apply, verify, and PR integration remain unverified or unimplemented as noted in the README.
+Status: product decisions recorded. The IoT demo and read-only Jira approval gate are implemented. A live KAN-1 pilot completed design approval, apply, verify, Jira status updates, and a ready-for-review PR through direct operator actions. Automation and Slack delivery remain pending as noted in the README.
 
 ## Objective
 
@@ -32,7 +32,7 @@ Build `workflow-nicovon24` as a fresh project. Reuse only useful contracts or ut
 
 A fictional IoT operator needs a list of devices with active alarms. The ticket describes the visible fields and what happens when an alarm resolves. The demo uses synthetic data and a repository made for this scenario. The two acceptance criteria are recorded in the pilot Jira ticket.
 
-The Jira Cloud site is `nicovon24.atlassian.net`. The NicoTest project has key `KAN`, and the pilot ticket is [KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Its outcome and acceptance criteria, and the approving user's account ID, were verified through authenticated Jira requests. A design revision is committed in the [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo/tree/design/KAN-1) and linked from a Jira comment. No approval comment has been posted yet.
+The Jira Cloud site is `nicovon24.atlassian.net`. The NicoTest project has key `KAN`, and the pilot ticket is [KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Its outcome and acceptance criteria, and the approving user's account ID, were verified through authenticated Jira requests. A design revision is committed in the [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo/tree/design/KAN-1) and approved with Jira comment `10001`. The [pilot run record](runs/KAN-1.md) links the implementation, verification evidence, and PR.
 
 ## Questions still open
 
