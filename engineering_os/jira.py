@@ -52,3 +52,7 @@ class JiraClient:
         return collect_comments(
             lambda start, size: self.get_json(path, {"startAt": start, "maxResults": size}),
         )
+
+    def issue(self, ticket: str) -> dict:
+        path = f"/rest/api/3/issue/{quote(ticket, safe='')}"
+        return self.get_json(path, {"fields": "summary,description"})
