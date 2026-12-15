@@ -1,4 +1,4 @@
-"""Read-only Jira Cloud REST v3 access for the design approval gate."""
+"""Jira Cloud REST v3 client for ticket intake, approval, and status feedback."""
 
 import base64
 import json

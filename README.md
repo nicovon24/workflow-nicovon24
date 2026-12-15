@@ -4,7 +4,7 @@ Engineering OS: a workflow that takes an authorized Jira ticket through design, 
 
 ## Status
 
-The ticket framing gate and design drafting command can read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. A Jira PR-feedback command now supports idempotent comment and review-status updates. Automatic apply orchestration, Slack delivery, and GitHub PR creation remain pending as workflow features. See [discovery notes](docs/discovery.md).
+The ticket framing gate and design drafting command can read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Jira commands support a gated start of apply and idempotent PR feedback. A [repo-local Orca/Codex skill](.agents/skills/engineering-os-run/SKILL.md) now defines the full agent-run sequence. KAN-1 was an operator-driven pilot; the skill has not yet completed a new end-to-end run. See [discovery notes](docs/discovery.md).
 
 ## Run the first slice
 
@@ -46,7 +46,19 @@ To check live approval, set `JIRA_SITE_URL=https://nicovon24.atlassian.net`, `JI
 python -m engineering_os check-approval --ticket KAN-1 --repo ../engineering-os-iot-demo
 ```
 
-The command reads [Jira Cloud REST v3 comments](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/) using pagination and checks both `author.accountId` and `updateAuthor.accountId`. It exits successfully only for the exact current commit URL and reports the Jira comment ID. Missing credentials, a private or unavailable issue, a stale design branch, or a different author deny approval. There is no fixture override in this production command. It does not post comments, transition Jira, or apply code; the later apply command must call this gate immediately before implementation.
+The command reads [Jira Cloud REST v3 comments](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/) using pagination and checks both `author.accountId` and `updateAuthor.accountId`. It exits successfully only for the exact current commit URL and reports the Jira comment ID. Missing credentials, a private or unavailable issue, a stale design branch, or a different author deny approval. There is no fixture override in this production command. It does not post comments, transition Jira, or apply code; `jira-start-apply` repeats this gate immediately before implementation.
+
+For a new run, use the gated start command immediately before apply:
+
+```sh
+python -m engineering_os jira-start-apply --ticket <TICKET> --repo ../engineering-os-iot-demo --status "En curso"
+```
+
+It rechecks the exact live approval and current remote design commit, transitions Jira if needed, and confirms the resulting status. A failed check or unavailable transition stops apply. It is safe to retry with the same target status after reading Jira state. The completed KAN-1 pilot is already in review, so do not invoke this command on KAN-1 now.
+
+## Run from Orca/Codex
+
+For an actual selected ticket, load [.agents/skills/engineering-os-run/SKILL.md](.agents/skills/engineering-os-run/SKILL.md) or invoke `$engineering-os-run` when the project skill is discoverable. The skill coordinates the existing Jira commands, implementation and independent review in the target repo, GitHub PR creation, and the Slack notice. It resumes from recorded evidence and checks remote state before retrying an external write. The target PR always remains for human review and merge.
 
 ## Publish PR evidence to Jira
 
@@ -70,4 +82,4 @@ The old [`harness-nicovon24`](https://github.com/nicovon24/harness-nicovon24) is
 - No customer data, company code, or credentials in the demo repository.
 - Keep each integration claim tied to a recorded live run and its evidence.
 
-The local commands exercise live ticket framing, design drafting, design revision identity, and approval evaluation. The [KAN-1 pilot record](docs/runs/KAN-1.md) distinguishes direct operator actions from workflow automation that remains to be built.
+The local commands exercise live ticket framing, design drafting, design revision identity, approval evaluation, and Jira PR feedback. `jira-start-apply` has focused tests but has not yet been executed on a new live ticket. The [KAN-1 pilot record](docs/runs/KAN-1.md) distinguishes direct operator actions from an agent-run workflow still awaiting a fresh end-to-end exercise.

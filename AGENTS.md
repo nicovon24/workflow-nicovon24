@@ -8,3 +8,4 @@
 - Do not publish product claims for Jira, Slack, or GitHub integrations until they are verified against the real services.
 - Run `python -m unittest discover -s tests -v` and `openspec validate <active-change> --strict` for ticket-design changes; review the generated draft and diff before reporting completion.
 - The production `check-approval` command must read live Jira comments and match the designated account ID and current remote design commit; fixture evaluation is test evidence only.
+- For an actual ticket run or resume in Orca/Codex, load `.agents/skills/engineering-os-run/SKILL.md`. Keep its human approval and merge gates, and record observed evidence in `docs/runs/<TICKET>.md`.
