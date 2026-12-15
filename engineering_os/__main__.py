@@ -2,10 +2,14 @@
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from engineering_os.approval import ApprovalError, approval_text, evaluate_approval, resolve_design_target
+from engineering_os.jira import JiraClient
 
 
 KEY_PATTERN = re.compile(r"^[A-Z][A-Z0-9]+-[1-9][0-9]*$")
@@ -133,9 +137,41 @@ def main() -> int:
     design_command.add_argument("--ticket", type=Path, required=True)
     design_command.add_argument("--out", type=Path, required=True)
     design_command.add_argument("--replace", action="store_true", help="replace an existing draft deliberately")
+    target_command = commands.add_parser("approval-target", help="print the exact Jira approval comment for a published design")
+    target_command.add_argument("--ticket", required=True)
+    target_command.add_argument("--repo", type=Path, required=True)
+    approval_command = commands.add_parser("check-approval", help="read Jira and check the exact design approval")
+    approval_command.add_argument("--ticket", required=True)
+    approval_command.add_argument("--repo", type=Path, required=True)
+    approval_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
+    whoami_command = commands.add_parser("jira-whoami", help="show the authenticated Jira account ID")
+    whoami_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
     args = parser.parse_args()
     if args.command == "design":
         return design(args.ticket, args.out, args.replace)
+    try:
+        if args.command == "approval-target":
+            target = resolve_design_target(args.repo, args.ticket)
+            print(approval_text(target))
+            return 0
+        email = os.getenv("JIRA_EMAIL", "")
+        token = os.getenv("JIRA_API_TOKEN", "")
+        jira = JiraClient(args.site, email, token)
+        if args.command == "jira-whoami":
+            print(jira.whoami())
+            return 0
+        approver = os.getenv("JIRA_APPROVER_ACCOUNT_ID", "")
+        if not approver:
+            raise ApprovalError("JIRA_APPROVER_ACCOUNT_ID is required")
+        target = resolve_design_target(args.repo, args.ticket)
+        comment_id = evaluate_approval(jira.comments(args.ticket), approver, target)
+        if not comment_id:
+            raise ApprovalError("no exact Jira approval from the designated account for the current design commit")
+        print(f"AUTHORIZED {target.ticket} design={target.sha} jira_comment={comment_id}")
+        return 0
+    except ApprovalError as error:
+        print(f"DENIED: {error}", file=sys.stderr)
+        return 2
     return 2
 
 

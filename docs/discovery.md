@@ -1,6 +1,6 @@
 # Engineering OS discovery
 
-Status: product decisions recorded. The first local ticket-to-design slice is implemented; Jira, Slack, approval, apply, verify, and PR integration remain unimplemented.
+Status: product decisions recorded. The IoT demo repository and read-only Jira approval gate are implemented locally. Live Jira approval, status transitions, Slack, apply, verify, and PR integration remain unverified or unimplemented as noted in the README.
 
 ## Objective
 
@@ -32,14 +32,16 @@ Build `workflow-nicovon24` as a fresh project. Reuse only useful contracts or ut
 
 A fictional IoT operator needs a list of devices with active alarms. The ticket describes the visible fields and what happens when an alarm resolves. The demo uses synthetic data and a repository made for this scenario. The exact acceptance criteria remain to be agreed.
 
+The user selected Jira Cloud site `nicovon24.atlassian.net` and pilot key `IOT-101`. The ticket contents and approving account ID have not been verified through an authenticated Jira request. A refined design revision is committed in the [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo/tree/design/IOT-101).
+
 ## Questions still open
 
-- Which Jira project and Slack channel will be used for the integration pilot?
-- Which exact ticket fields are mandatory at the framing gate?
+- Which Slack channel will be used for the integration pilot?
+- Does the live IOT-101 ticket match the synthetic acceptance criteria, and which Jira account ID belongs to Nicolás?
 - Which Jira status transitions are required, and how are failed or repeated sends handled?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?
 - Which reviewer findings block PR creation?
 
 ## Documentation path
 
-The first slice is tracked in [`jira-ticket-to-design`](../openspec/changes/jira-ticket-to-design/). Keep requirements, design, and tasks there. This document records durable product decisions and the discovery process.
+The first slice is tracked in [`jira-ticket-to-design`](../openspec/changes/jira-ticket-to-design/); the approval gate is tracked in [`jira-design-approval-gate`](../openspec/changes/jira-design-approval-gate/). Keep requirements, design, and tasks there. This document records durable product decisions and the discovery process.
