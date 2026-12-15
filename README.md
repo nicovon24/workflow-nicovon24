@@ -4,7 +4,7 @@ Engineering OS: a workflow that takes an authorized Jira ticket through design, 
 
 ## Status
 
-The ticket framing gate and design drafting command can now read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Automatic apply orchestration, Jira status updates, Slack delivery, and GitHub PR creation are still pending as workflow features; the pilot performed those steps directly. See [discovery notes](docs/discovery.md) and the [approval gate OpenSpec change](openspec/changes/jira-design-approval-gate/).
+The ticket framing gate and design drafting command can read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. A Jira PR-feedback command now supports idempotent comment and review-status updates. Automatic apply orchestration, Slack delivery, and GitHub PR creation remain pending as workflow features. See [discovery notes](docs/discovery.md).
 
 ## Run the first slice
 
@@ -47,6 +47,16 @@ python -m engineering_os check-approval --ticket KAN-1 --repo ../engineering-os-
 ```
 
 The command reads [Jira Cloud REST v3 comments](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-comments/) using pagination and checks both `author.accountId` and `updateAuthor.accountId`. It exits successfully only for the exact current commit URL and reports the Jira comment ID. Missing credentials, a private or unavailable issue, a stale design branch, or a different author deny approval. There is no fixture override in this production command. It does not post comments, transition Jira, or apply code; the later apply command must call this gate immediately before implementation.
+
+## Publish PR evidence to Jira
+
+After verify and independent review have produced an existing PR, provide its URL, exact one-line verify summary, and the target Jira status:
+
+```sh
+python -m engineering_os jira-pr-ready --ticket KAN-1 --pr-url https://github.com/nicovon24/engineering-os-iot-demo/pull/2 --verify-summary "9 tests passed; active-alarms shows alarm-001 and omits resolved alarm-002; list-devices is unchanged; OpenSpec strict validation and diff check passed. Independent review found no blocking issues. Human merge required." --review-status "En revisión"
+```
+
+The command posts missing PR and verify comments, discovers the transition ID from Jira, moves the issue only if needed, and re-reads comments and status before reporting success. Retry with the same inputs after a failure. A live rerun on KAN-1 reported both comments and review status already present; Jira still had four comments afterward. The command trusts the supplied PR and summary, so the caller must verify them first. It does not create or merge a PR or notify Slack.
 
 ## Intended first demonstration
 
