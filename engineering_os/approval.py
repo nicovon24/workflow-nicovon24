@@ -80,6 +80,29 @@ def approval_text(target: ApprovalTarget) -> str:
     return f"APPROVE DESIGN {target.ticket} {target.commit_url}"
 
 
+def start_apply(jira, ticket: str, repo: Path, approver: str, status_name: str) -> tuple[ApprovalTarget, str, str]:
+    """Authorize the current remote design and confirm Jira's in-progress status."""
+    if not approver:
+        raise ApprovalError("JIRA_APPROVER_ACCOUNT_ID is required")
+    if not isinstance(status_name, str) or not status_name.strip() or status_name != status_name.strip() or any(char in status_name for char in "\r\n"):
+        raise ApprovalError("in-progress status must be a nonempty single line")
+    target = resolve_design_target(repo, ticket)
+    comment_id = evaluate_approval(jira.comments(ticket), approver, target)
+    if not comment_id:
+        raise ApprovalError("no exact Jira approval from the designated account for the current design commit")
+
+    if jira.issue_status(ticket) == status_name:
+        return target, comment_id, f"already in {status_name}"
+    matches = [item.get("id") for item in jira.transitions(ticket)
+               if isinstance(item.get("to"), dict) and item["to"].get("name") == status_name and isinstance(item.get("id"), str)]
+    if len(matches) != 1:
+        raise ApprovalError(f"Jira transition to {status_name} is unavailable or ambiguous")
+    jira.transition(ticket, matches[0])
+    if jira.issue_status(ticket) != status_name:
+        raise ApprovalError("Jira in-progress status could not be confirmed")
+    return target, comment_id, f"moved to {status_name}"
+
+
 def adf_plain_text(body: object) -> str | None:
     if not isinstance(body, dict) or body.get("type") != "doc":
         return None

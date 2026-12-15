@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from engineering_os.approval import ApprovalError, approval_text, evaluate_approval, resolve_design_target
+from engineering_os.approval import ApprovalError, approval_text, evaluate_approval, resolve_design_target, start_apply
 from engineering_os.feedback import sync_pr_feedback
 from engineering_os.jira import JiraClient
 from engineering_os.ticket import IssueFormatError, ticket_from_issue
@@ -155,6 +155,11 @@ def main() -> int:
     approval_command.add_argument("--ticket", required=True)
     approval_command.add_argument("--repo", type=Path, required=True)
     approval_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
+    start_command = commands.add_parser("jira-start-apply", help="confirm live design approval and move Jira to an in-progress status")
+    start_command.add_argument("--ticket", required=True)
+    start_command.add_argument("--repo", type=Path, required=True)
+    start_command.add_argument("--status", required=True)
+    start_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
     feedback_command = commands.add_parser("jira-pr-ready", help="post PR and verify evidence to Jira without duplicate retries")
     feedback_command.add_argument("--ticket", required=True)
     feedback_command.add_argument("--pr-url", required=True)
@@ -189,6 +194,10 @@ def main() -> int:
         approver = os.getenv("JIRA_APPROVER_ACCOUNT_ID", "")
         if not approver:
             raise ApprovalError("JIRA_APPROVER_ACCOUNT_ID is required")
+        if args.command == "jira-start-apply":
+            target, comment_id, action = start_apply(jira, args.ticket, args.repo, approver, args.status)
+            print(f"AUTHORIZED {target.ticket} design={target.sha} jira_comment={comment_id}; {action}")
+            return 0
         target = resolve_design_target(args.repo, args.ticket)
         comment_id = evaluate_approval(jira.comments(args.ticket), approver, target)
         if not comment_id:
