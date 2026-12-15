@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from engineering_os.approval import ApprovalError, approval_text, evaluate_approval, resolve_design_target
 from engineering_os.jira import JiraClient
+from engineering_os.ticket import IssueFormatError, ticket_from_issue
 
 
 KEY_PATTERN = re.compile(r"^[A-Z][A-Z0-9]+-[1-9][0-9]*$")
@@ -103,14 +104,18 @@ def design(ticket_path: Path, output_path: Path, replace: bool) -> int:
         print(f"Cannot read ticket: {error}", file=sys.stderr)
         return 2
 
+    if ticket_path.resolve() == output_path.resolve():
+        print("Ticket and output paths must differ", file=sys.stderr)
+        return 2
+    return write_design(ticket, output_path, replace)
+
+
+def write_design(ticket: dict, output_path: Path, replace: bool) -> int:
     errors = validate_ticket(ticket)
     if errors:
         print("Ticket is incomplete; complete it before design:\n- " + "\n- ".join(errors), file=sys.stderr)
         return 2
 
-    if ticket_path.resolve() == output_path.resolve():
-        print("Ticket and output paths must differ", file=sys.stderr)
-        return 2
     if output_path.exists() and not replace:
         print(f"Design already exists: {output_path}. Use --replace to regenerate it.", file=sys.stderr)
         return 2
@@ -137,6 +142,11 @@ def main() -> int:
     design_command.add_argument("--ticket", type=Path, required=True)
     design_command.add_argument("--out", type=Path, required=True)
     design_command.add_argument("--replace", action="store_true", help="replace an existing draft deliberately")
+    jira_design_command = commands.add_parser("jira-design", help="read a live Jira issue and create a design draft")
+    jira_design_command.add_argument("--key", required=True)
+    jira_design_command.add_argument("--out", type=Path, required=True)
+    jira_design_command.add_argument("--replace", action="store_true", help="replace an existing draft deliberately")
+    jira_design_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
     target_command = commands.add_parser("approval-target", help="print the exact Jira approval comment for a published design")
     target_command.add_argument("--ticket", required=True)
     target_command.add_argument("--repo", type=Path, required=True)
@@ -157,6 +167,11 @@ def main() -> int:
         email = os.getenv("JIRA_EMAIL", "")
         token = os.getenv("JIRA_API_TOKEN", "")
         jira = JiraClient(args.site, email, token)
+        if args.command == "jira-design":
+            if not KEY_PATTERN.fullmatch(args.key):
+                raise IssueFormatError("invalid Jira ticket key")
+            ticket = ticket_from_issue(jira.issue(args.key), jira.site_url, args.key)
+            return write_design(ticket, args.out, args.replace)
         if args.command == "jira-whoami":
             print(jira.whoami())
             return 0
@@ -169,7 +184,7 @@ def main() -> int:
             raise ApprovalError("no exact Jira approval from the designated account for the current design commit")
         print(f"AUTHORIZED {target.ticket} design={target.sha} jira_comment={comment_id}")
         return 0
-    except ApprovalError as error:
+    except (ApprovalError, IssueFormatError) as error:
         print(f"DENIED: {error}", file=sys.stderr)
         return 2
     return 2

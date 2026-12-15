@@ -36,7 +36,7 @@ The Jira Cloud site is `nicovon24.atlassian.net`. The NicoTest project has key `
 
 ## Questions still open
 
-- Which Slack channel will be used for the integration pilot?
+- Should later workflow runs reuse `#new-channel` for PR-ready notices, or choose a channel per run?
 - Which Jira status transitions are required, and how are failed or repeated sends handled?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?
 - Which reviewer findings block PR creation?

@@ -4,7 +4,7 @@ Engineering OS: a workflow that takes an authorized Jira ticket through design, 
 
 ## Status
 
-The ticket framing gate and design drafting command are implemented. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Automatic apply orchestration, Jira status updates, Slack delivery, and GitHub PR creation are still pending as workflow features; the pilot performed those steps directly. See [discovery notes](docs/discovery.md) and the [approval gate OpenSpec change](openspec/changes/jira-design-approval-gate/).
+The ticket framing gate and design drafting command can now read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Automatic apply orchestration, Jira status updates, Slack delivery, and GitHub PR creation are still pending as workflow features; the pilot performed those steps directly. See [discovery notes](docs/discovery.md) and the [approval gate OpenSpec change](openspec/changes/jira-design-approval-gate/).
 
 ## Run the first slice
 
@@ -18,7 +18,17 @@ openspec validate jira-ticket-to-design --strict
 
 Open `tmp/IOT-101-design.md` to inspect the draft. It copies the ticket's expected outcome, acceptance criteria, and constraints, and marks the technical plan as requiring human refinement. A second run with the same output fails to protect edits; add `--replace` only when deliberate regeneration is wanted. Try `examples/iot-ticket-incomplete.json` to see the framing gate reject a ticket without an outcome or acceptance criteria.
 
-The IOT-101 JSON file above is a synthetic example. The JSON snapshot is the temporary contract for a later Jira ticket reader: `key`, `url`, `summary`, `outcome`, `acceptance_criteria`, and optional `constraints`. The refined KAN-1 design is versioned in the fictional IoT repository; this generated draft alone never counts as approval.
+The IOT-101 JSON file above is a synthetic example. The same validator and renderer serve live Jira intake. The refined KAN-1 design is versioned in the fictional IoT repository; this generated draft alone never counts as approval.
+
+## Start from a live Jira ticket
+
+With `JIRA_SITE_URL`, `JIRA_EMAIL`, and `JIRA_API_TOKEN` set locally, run:
+
+```sh
+python -m engineering_os jira-design --key KAN-1 --out tmp/KAN-1-live-design.md
+```
+
+The v1 Jira description format requires a paragraph containing `Resultado esperado: <outcome>`, followed somewhere in the description by `Criterios de aceptación:` and an ordered or bullet list of nonempty criteria. `Restricciones: <text>` is optional. If the ticket is incomplete, unreadable, or unavailable, the command creates no design. It preserves an existing draft unless `--replace` is explicit. A live KAN-1 read produced a draft with both criteria and the Jira URL; the output remains a draft requiring human technical refinement and approval.
 
 ## KAN-1 design approval gate
 
@@ -48,6 +58,6 @@ The old [`harness-nicovon24`](https://github.com/nicovon24/harness-nicovon24) is
 
 - No automatic merge.
 - No customer data, company code, or credentials in the demo repository.
-- No claim of a successful integration until a real Jira and Slack test has been run.
+- Keep each integration claim tied to a recorded live run and its evidence.
 
-The local commands exercise ticket framing, design drafting, design revision identity, and approval evaluation. A live Jira/Slack pilot is required before claiming the full workflow works.
+The local commands exercise live ticket framing, design drafting, design revision identity, and approval evaluation. The [KAN-1 pilot record](docs/runs/KAN-1.md) distinguishes direct operator actions from workflow automation that remains to be built.
