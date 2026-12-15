@@ -20,4 +20,5 @@
 
 - Ready-for-review [PR #2](https://github.com/nicovon24/engineering-os-iot-demo/pull/2) was created. It remains open for a human merge decision.
 - Jira comments `10002` and `10003` contain the PR link and verification summary; the issue is `En revisión`.
-- This run used the local CLI and direct Jira/GitHub calls. Automatic orchestration, retry handling, and Slack delivery are still future workflow capabilities.
+- The [PR-ready notice](https://nico-workspace-hq.slack.com/archives/C0CQSKWSCCS/p1797299874373109) was sent once to `#new-channel` after checking that no earlier notice existed there.
+- This run used the local CLI and direct Jira/GitHub/Slack calls. Automatic orchestration, retry handling, and Slack delivery remain future workflow capabilities.
