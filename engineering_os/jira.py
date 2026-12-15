@@ -56,3 +56,55 @@ class JiraClient:
     def issue(self, ticket: str) -> dict:
         path = f"/rest/api/3/issue/{quote(ticket, safe='')}"
         return self.get_json(path, {"fields": "summary,description"})
+
+    def post_json(self, path: str, payload: dict) -> dict:
+        credentials = base64.b64encode(f"{self.email}:{self.api_token}".encode("utf-8")).decode("ascii")
+        request = Request(
+            self.site_url + path,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Accept": "application/json", "Content-Type": "application/json", "Authorization": f"Basic {credentials}"},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=15) as response:
+                raw = response.read()
+            data = json.loads(raw) if raw else {}
+        except HTTPError as error:
+            raise ApprovalError(f"Jira request failed: HTTP {error.code}") from None
+        except (URLError, TimeoutError, OSError):
+            raise ApprovalError("Jira request failed: network error") from None
+        except (ValueError, UnicodeError):
+            raise ApprovalError("Jira returned invalid JSON") from None
+        if not isinstance(data, dict):
+            raise ApprovalError("Jira returned invalid JSON object")
+        return data
+
+    def add_comment(self, ticket: str, text: str) -> str:
+        path = f"/rest/api/3/issue/{quote(ticket, safe='')}/comment"
+        body = {"body": {"type": "doc", "version": 1, "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": text}]},
+        ]}}
+        comment_id = self.post_json(path, body).get("id")
+        if not isinstance(comment_id, str) or not comment_id:
+            raise ApprovalError("Jira did not confirm the new comment")
+        return comment_id
+
+    def issue_status(self, ticket: str) -> str:
+        path = f"/rest/api/3/issue/{quote(ticket, safe='')}"
+        fields = self.get_json(path, {"fields": "status"}).get("fields")
+        status = fields.get("status") if isinstance(fields, dict) else None
+        name = status.get("name") if isinstance(status, dict) else None
+        if not isinstance(name, str) or not name:
+            raise ApprovalError("Jira did not return an issue status")
+        return name
+
+    def transitions(self, ticket: str) -> list[dict]:
+        path = f"/rest/api/3/issue/{quote(ticket, safe='')}/transitions"
+        items = self.get_json(path).get("transitions")
+        if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+            raise ApprovalError("Jira returned invalid transitions")
+        return items
+
+    def transition(self, ticket: str, transition_id: str) -> None:
+        path = f"/rest/api/3/issue/{quote(ticket, safe='')}/transitions"
+        self.post_json(path, {"transition": {"id": transition_id}})

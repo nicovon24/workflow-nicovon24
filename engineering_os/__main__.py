@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from engineering_os.approval import ApprovalError, approval_text, evaluate_approval, resolve_design_target
+from engineering_os.feedback import sync_pr_feedback
 from engineering_os.jira import JiraClient
 from engineering_os.ticket import IssueFormatError, ticket_from_issue
 
@@ -154,6 +155,12 @@ def main() -> int:
     approval_command.add_argument("--ticket", required=True)
     approval_command.add_argument("--repo", type=Path, required=True)
     approval_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
+    feedback_command = commands.add_parser("jira-pr-ready", help="post PR and verify evidence to Jira without duplicate retries")
+    feedback_command.add_argument("--ticket", required=True)
+    feedback_command.add_argument("--pr-url", required=True)
+    feedback_command.add_argument("--verify-summary", required=True)
+    feedback_command.add_argument("--review-status", required=True)
+    feedback_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
     whoami_command = commands.add_parser("jira-whoami", help="show the authenticated Jira account ID")
     whoami_command.add_argument("--site", default=os.getenv("JIRA_SITE_URL", "https://nicovon24.atlassian.net"))
     args = parser.parse_args()
@@ -174,6 +181,10 @@ def main() -> int:
             return write_design(ticket, args.out, args.replace)
         if args.command == "jira-whoami":
             print(jira.whoami())
+            return 0
+        if args.command == "jira-pr-ready":
+            actions = sync_pr_feedback(jira, args.ticket, args.pr_url, args.verify_summary, args.review_status)
+            print(f"SYNCED {args.ticket}: " + "; ".join(actions))
             return 0
         approver = os.getenv("JIRA_APPROVER_ACCOUNT_ID", "")
         if not approver:
