@@ -4,7 +4,7 @@ Engineering OS: a workflow that takes an authorized Jira ticket through design, 
 
 ## Status
 
-The ticket framing gate and design drafting command can read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains a versioned design for the real [NicoTest pilot ticket KAN-1](https://nicovon24.atlassian.net/browse/KAN-1). Jira authentication and the live approval gate succeeded, and the [first apply/verify run](docs/runs/KAN-1.md) produced a ready-for-review PR. Jira commands support a gated start of apply and idempotent PR feedback. A [repo-local Orca/Codex skill](.agents/skills/engineering-os-run/SKILL.md) now defines the full agent-run sequence. KAN-1 was an operator-driven pilot; the skill has not yet completed a new end-to-end run. See [discovery notes](docs/discovery.md).
+The ticket framing gate and design drafting command can read a live Jira issue. The fictional [IoT demo repository](https://github.com/nicovon24/engineering-os-iot-demo) contains versioned designs for [KAN-1](https://nicovon24.atlassian.net/browse/KAN-1) and [KAN-2](https://nicovon24.atlassian.net/browse/KAN-2). The [KAN-1 pilot](docs/runs/KAN-1.md) used direct operator actions. The [skill-guided KAN-2 run](docs/runs/KAN-2.md) exercised the live design gate, `jira-start-apply`, implementation, independent review, a ready-for-review PR, idempotent Jira feedback, and one Slack notice. Nicolás approved the design in chat and instructed the agent to post the exact Jira comment on his behalf; the run record preserves that distinction. Both implementation PRs remain open for human review and merge. See [discovery notes](docs/discovery.md).
 
 ## Run the first slice
 
@@ -82,4 +82,4 @@ The old [`harness-nicovon24`](https://github.com/nicovon24/harness-nicovon24) is
 - No customer data, company code, or credentials in the demo repository.
 - Keep each integration claim tied to a recorded live run and its evidence.
 
-The local commands exercise live ticket framing, design drafting, design revision identity, approval evaluation, and Jira PR feedback. `jira-start-apply` has focused tests but has not yet been executed on a new live ticket. The [KAN-1 pilot record](docs/runs/KAN-1.md) distinguishes direct operator actions from an agent-run workflow still awaiting a fresh end-to-end exercise.
+The local commands exercise live ticket framing, design drafting, design revision identity, approval evaluation, gated apply start, and Jira PR feedback. The [KAN-2 run record](docs/runs/KAN-2.md) includes the live `jira-start-apply` result, verification, PR, Jira retry, and Slack notice. The skill coordinates agent actions; it is not an autonomous background service.

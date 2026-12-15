@@ -1,6 +1,6 @@
 # Engineering OS discovery
 
-Status: product decisions recorded. The IoT demo, live Jira intake and approval gate, gated Jira start of apply, and idempotent Jira PR feedback are implemented. A live KAN-1 pilot completed design approval, apply, verify, Jira and Slack updates, and a ready-for-review PR through direct operator actions. A repo-local Orca/Codex skill now defines the repeatable agent-run sequence; it still needs a fresh end-to-end ticket run.
+Status: product decisions recorded. The IoT demo, live Jira intake and approval gate, gated Jira start of apply, and idempotent Jira PR feedback are implemented. The KAN-1 pilot completed through direct operator actions. A repo-local Orca/Codex skill guided a fresh KAN-2 run through design, live approval check, apply, verify, independent review, PR, Jira feedback, and Slack notice. Nicolás approved in chat and delegated posting the exact Jira comment to the agent; see the [KAN-2 run record](runs/KAN-2.md). Both target PRs await human merge decisions.
 
 ## Objective
 
