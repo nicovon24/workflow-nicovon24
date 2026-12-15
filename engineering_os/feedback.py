@@ -7,6 +7,8 @@ from engineering_os.approval import ApprovalError, KEY_PATTERN, adf_plain_text
 
 
 def valid_pr_url(value: str) -> bool:
+    if not isinstance(value, str) or any(character.isspace() or ord(character) < 32 or ord(character) == 127 for character in value):
+        return False
     try:
         url = urlsplit(value)
         return (

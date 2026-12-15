@@ -108,7 +108,7 @@ class FeedbackTests(unittest.TestCase):
 
     def test_invalid_inputs_fail_before_jira_access(self):
         jira = FakeJira()
-        for url, summary in (("https://example.test/pull/2", SUMMARY), ("https://github.com:bad/nicovon24/repo/pull/2", SUMMARY), (PR_URL, " ")):
+        for url, summary in (("https://example.test/pull/2", SUMMARY), ("https://github.com:bad/nicovon24/repo/pull/2", SUMMARY), ("https://github.com/nicovon24/repo/pull/\n2", SUMMARY), (PR_URL, " ")):
             with self.subTest(url=url, summary=summary), self.assertRaises(ApprovalError):
                 sync_pr_feedback(jira, "KAN-1", url, summary, REVIEW_STATUS)
         self.assertEqual(jira.comment_reads, 0)
