@@ -36,6 +36,7 @@ The Jira Cloud site is `nicovon24.atlassian.net`. The NicoTest project has key `
 
 ## Questions still open
 
+- How should automation use a Jira identity distinct from the designated human approver? KAN-2 showed that a comment posted by the agent with the approver's token passes the current account-ID and commit check. The user's approval was explicit in chat, but Jira alone cannot prove the comment was entered by a person.
 - Should later workflow runs reuse `#new-channel` for PR-ready notices, or choose a channel per run?
 - Which Jira status transitions are required, and how are failed or repeated sends handled?
 - What failure and retry policy applies when apply, verify, Jira, Slack, or GitHub fails?

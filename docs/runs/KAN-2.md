@@ -56,3 +56,4 @@ Slack notice text:
 ## Remaining human step
 
 - Review and decide whether to merge PR #3. The workflow did not merge it.
+- Approval was explicit in chat, but the Jira gate alone cannot distinguish a manual comment from an agent-posted comment using the approver's token. A separate automation identity is needed before claiming an independent human-approval guarantee.

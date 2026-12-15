@@ -81,5 +81,6 @@ The old [`harness-nicovon24`](https://github.com/nicovon24/harness-nicovon24) is
 - No automatic merge.
 - No customer data, company code, or credentials in the demo repository.
 - Keep each integration claim tied to a recorded live run and its evidence.
+- The current Jira gate checks the approver account ID and design commit, but cannot distinguish a manual comment from one posted with that account's API token. KAN-2 records the delegated comment explicitly; a distinct automation identity is still needed for an independent human-approval guarantee.
 
 The local commands exercise live ticket framing, design drafting, design revision identity, approval evaluation, gated apply start, and Jira PR feedback. The [KAN-2 run record](docs/runs/KAN-2.md) includes the live `jira-start-apply` result, verification, PR, Jira retry, and Slack notice. The skill coordinates agent actions; it is not an autonomous background service.
